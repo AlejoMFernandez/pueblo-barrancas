@@ -97,10 +97,10 @@ const fmtLargo = f => f.toLocaleDateString('es-AR', { weekday: 'long', day: 'num
 const UNID = {
   cab: { nombre: 'Cabañas', corto: 'Cabaña', k: 'Sobre pilotes', fotos: 9, pre: 'cab',
     desc: 'De madera y techo de paja, levantadas sobre pilotes entre el monte nativo, con deck, hamaca paraguaya y cama con mosquitero.',
-    tags: ['Base doble', 'Cama extra USD 40', 'Deck y hamaca', 'Mascotas bienvenidas'] },
+    tags: ['Hasta 3 huéspedes', 'Cama extra USD 40', 'Deck y hamaca', 'Mascotas bienvenidas'] },
   gla: { nombre: 'Glamping', corto: 'Glamping', k: 'Sobre palafitos', fotos: 5, pre: 'gla',
     desc: 'Tiendas equipadas sobre palafitos de madera: arquitectura simple y de bajo impacto, con vista a las barrancas y al mar.',
-    tags: ['Cama con mosquitero', 'Deck propio', 'Entre el monte', 'Tarifa por WhatsApp'] },
+    tags: ['Hasta 4 huéspedes', 'Deck propio', 'Entre el monte', 'Tarifa por WhatsApp'] },
 };
 const est = { u: 'cab', llega: null, sale: null, extra: false, perro: false };
 
@@ -377,7 +377,7 @@ vp.addEventListener('pointerdown', e => {
     pileta: { k: '04 · La pileta', t: 'Pileta y deck al sol', p: 'La pileta redonda con reposeras entre palmeras. ¿Viajás con tu perro? También es bienvenido (USD 10 por día).', s: 'Incluida', n: 4 },
     resto: { k: '05 · El restó y el bar', t: 'Para comer y brindar', p: 'Platos con lo de la huerta, cerveza fría y tragos al atardecer, frente a la pileta.', s: 'En el pueblo', n: 4 },
     pasarelas: { k: '06 · Las pasarelas', t: 'Puentes entre el monte', p: 'Pasarelas de madera que unen el pueblo, construido respetando el paisaje y la vegetación nativa.', s: 'A pie', n: 4 },
-    playa: { k: '07 · La playa', t: 'Al mar, caminando', p: 'Bajás a la playa todos los días desde tu cabaña, por un camino de monte y sin cruzar ninguna calle.', s: 'Sin cruzar una calle', n: 4 },
+    playa: { k: '07 · La playa', t: 'Al mar, caminando', p: 'Bajás desde tu cabaña por un camino de monte, sin cruzar ninguna calle. En la arena te espera Chiringo, el bar de playa.', s: 'Sin cruzar una calle', n: 4 },
   };
   const wrap = $('.escena-wrap'), esc = $('[data-escena]'), post = $('[data-postal]'), box = $('[data-pfotos]'), tira = $('[data-ptira]'), pts = $('[data-ppuntos]');
   let actual = null, car = null, arrastro = false;
