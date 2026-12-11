@@ -28,7 +28,8 @@ const ICO = {
   const pos = () => imgs.forEach(i => { i.style.objectPosition = !celu() && i.dataset.posD ? i.dataset.posD : ''; });
   // en el celu, la posición inline original
   const orig = imgs.map(i => i.getAttribute('style'));
-  const fijar = () => imgs.forEach((i, k) => { if (celu()) i.setAttribute('style', orig[k]); else if (i.dataset.posD) i.style.objectPosition = i.dataset.posD; });
+  const alts = imgs.map(i => i.alt);
+  const fijar = () => imgs.forEach((i, k) => { if (celu()) i.setAttribute('style', orig[k]); else if (i.dataset.posD) i.style.objectPosition = i.dataset.posD; i.alt = celu() && i.dataset.altM ? i.dataset.altM : alts[k]; });
   fijar(); addEventListener('resize', fijar, { passive: true });
   if (reduce) return;
   let n = 0;
@@ -66,8 +67,9 @@ $$('.rv,.rv-fleco').forEach((el, i) => { if (!el.style.getPropertyValue('--d')) 
 /* ---------- botón fijo "Reservar directo" ---------- */
 (function () {
   const f = $('[data-fijo]'); const res = $('#reservar'); const hero = $('.hero');
-  let vRes = true, vHero = true, vWow = false; const pintar = () => f.classList.toggle('ver', !vRes && !vHero && !(vWow && celu()) && !document.body.classList.contains('modal-on'));
+  let vRes = true, vHero = true, vWow = false, vLle = false; const pintar = () => f.classList.toggle('ver', !vRes && !vHero && !vWow && !(vLle && celu()) && !document.body.classList.contains('modal-on'));
   new IntersectionObserver(e => { vWow = e[0].isIntersecting; pintar(); }, { threshold: 0 }).observe($('#pueblo .escena-wrap'));
+  new IntersectionObserver(e => { vLle = e[0].isIntersecting; pintar(); }, { threshold: 0 }).observe($('#llegar .datos'));
   new IntersectionObserver(e => { vRes = e[0].isIntersecting; pintar(); }, { threshold: 0.05 }).observe(res);
   new IntersectionObserver(e => { vHero = e[0].isIntersecting; pintar(); }, { threshold: 0.05 }).observe(hero);
   window.__pintarFijo = pintar;
@@ -113,8 +115,9 @@ function setUnidad(u) { est.u = u; oyentesU.forEach(f => f()); }
   const pintarU = () => {
     botones.forEach(b => b.setAttribute('aria-checked', b.dataset.u === est.u));
     $('[data-ver-det-t]').textContent = est.u === 'cab' ? 'Ver fotos y detalle de la cabaña' : 'Ver fotos y detalle del glamping';
-    $('[data-extra]').closest('.chk').hidden = est.u !== 'cab';
-    if (est.u !== 'cab') { est.extra = false; $('[data-extra]').checked = false; }
+    const ex = $('[data-extra]'); ex.disabled = est.u !== 'cab'; ex.closest('.chk').classList.toggle('off', est.u !== 'cab');
+    ex.closest('.chk').querySelector('small').textContent = est.u === 'cab' ? 'USD 40 por noche' : 'Solo en las cabañas';
+    if (est.u !== 'cab') { est.extra = false; ex.checked = false; }
     render();
   };
   oyentesU.push(pintarU);
@@ -321,14 +324,14 @@ function abrirVisor(tit, fotos, i = 0, unidad = null) {
   vp.innerHTML = fotos.map((f, k) => `<figure><img src="${f}" alt="${tit}, foto ${k + 1}" decoding="async" draggable="false"></figure>`).join('');
   $('[data-vtit]').textContent = tit;
   const r = $('[data-vreservar]'); r.hidden = !unidad; r.onclick = unidad ? e => { e.preventDefault(); cerrarVisor(); setTimeout(() => irAReserva(unidad), 60); } : null;
-  visor.hidden = false; vY = scrollY;
+  visor.hidden = false; vY = scrollY; document.body.classList.add('modal-on'); window.__pintarFijo?.();
   document.body.style.cssText = `position:fixed;top:-${vY}px;left:0;right:0;width:100%`;
   requestAnimationFrame(() => { vp.scrollLeft = i * vp.clientWidth; contar(); });
   $('[data-vx]').focus();
 }
 const contar = () => { const i = Math.round(vp.scrollLeft / vp.clientWidth); $('[data-vcont]').textContent = `${i + 1} / ${vFotos.length}`; };
 vp.addEventListener('scroll', () => requestAnimationFrame(contar), { passive: true });
-function cerrarVisor() { sacarZoom(); visor.hidden = true; document.body.style.cssText = ''; d.style.scrollBehavior = 'auto'; scrollTo(0, vY); d.style.scrollBehavior = ''; }
+function cerrarVisor() { sacarZoom(); visor.hidden = true; document.body.classList.remove('modal-on'); window.__pintarFijo?.(); document.body.style.cssText = ''; d.style.scrollBehavior = 'auto'; scrollTo(0, vY); d.style.scrollBehavior = ''; }
 $('[data-vx]').addEventListener('click', cerrarVisor);
 $('[data-vprev]').addEventListener('click', () => vp.scrollBy({ left: -vp.clientWidth, behavior: 'smooth' }));
 $('[data-vnext]').addEventListener('click', () => vp.scrollBy({ left: vp.clientWidth, behavior: 'smooth' }));
@@ -392,7 +395,7 @@ vp.addEventListener('pointerdown', e => {
     $('[data-pcont]').hidden = X.n < 2; pts.hidden = X.n < 2; $$('.fl', box).forEach(f => f.hidden = X.n < 2);
   }
   function ubicar(k) {
-    if (celu()) return;
+    return;
     const sp = $(`.spot[data-k="${k}"]`); const r = esc.getBoundingClientRect(); const o = post.parentElement.getBoundingClientRect(); const b = $('.bola', sp).getBoundingClientRect();
     const W = post.offsetWidth, H = post.offsetHeight, cx = b.left + b.width / 2 - r.left;
     let x = cx + 56 + W < r.width - 12 ? cx + 56 : cx - 56 - W; x = Math.max(12, Math.min(r.width - W - 12, x));
@@ -421,7 +424,7 @@ vp.addEventListener('pointerdown', e => {
   esc.addEventListener('pointerdown', e => { if (!celu() || e.pointerType !== 'mouse') return; x0 = e.clientX; s0 = esc.scrollLeft; arrastro = false; });
   addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 5) arrastro = true; esc.scrollLeft = s0 - dx; });
   addEventListener('pointerup', () => { x0 = null; setTimeout(() => { arrastro = false; }, 0); });
-  if (celu()) requestAnimationFrame(() => { esc.scrollLeft = esc.scrollWidth * 0.16; });
+  if (celu()) $('[data-invita-t]').textContent = 'Deslizá y tocá un lugar';
 })();
 
 /* =================== GALERÍA =================== */
